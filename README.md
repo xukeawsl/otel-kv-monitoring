@@ -244,7 +244,7 @@ flowchart TD
     subgraph QUERY["🔍 查询层 (水平扩展)"]
         STORE["Thanos Store<br/>└─ 历史数据查询"]
         COMPACT["Thanos Compact<br/>└─ 降采样压缩"]
-        QUERY["Thanos Query<br/>└─ 合并查询<br/> └─ 实时+历史"]
+        QUERY_SERVER["Thanos Query<br/>└─ 合并查询<br/> └─ 实时+历史"]
         GRAFANA["Grafana<br/>└─ 可视化仪表板"]
     end
     
@@ -272,12 +272,12 @@ flowchart TD
     MINIO -.->|"读取"| STORE
     MINIO -.->|"读取"| COMPACT
     
-    R0 -.->|"实时数据"| QUERY
-    R1 -.->|"实时数据"| QUERY
-    RN -.->|"实时数据"| QUERY
-    STORE -->|"历史数据"| QUERY
+    R0 -.->|"实时数据"| QUERY_SERVER
+    R1 -.->|"实时数据"| QUERY_SERVER
+    RN -.->|"实时数据"| QUERY_SERVER
+    STORE -->|"历史数据"| QUERY_SERVER
     
-    QUERY -->|"HTTP API"| GRAFANA
+    QUERY_SERVER -->|"HTTP API"| GRAFANA
     
     style KV fill:#e1f5ff
     style ROUTER fill:#fff4e6
@@ -286,7 +286,7 @@ flowchart TD
     style GWN fill:#e8f5e9
     style RECEIVE fill:#f3e5f5
     style MINIO fill:#fce4ec
-    style QUERY fill:#fff9c4
+    style QUERY_SERVER fill:#fff9c4
     style GRAFANA fill:#e0f2f1
 ```
 
