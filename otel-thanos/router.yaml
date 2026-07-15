@@ -1,0 +1,45 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+
+exporters:
+  # 负载均衡exporter - 使用 streamID 一致性哈希
+  # streamID 是数据点所有属性的唯一哈希，确保相同属性始终路由到同一 Gateway
+  # 这样每个 Gateway 只处理互斥的序列子集，降低内存占用
+  load_balancing:
+    protocol:
+      otlp:
+        tls:
+          insecure: true
+    # 关键配置！使用 streamID 而不是默认的 service
+    # streamID 基于指标的所有属性进行哈希
+    routing_key: streamID
+    resolver:
+      static:
+        hostnames:
+          - otel-gateway-1:4317
+          - otel-gateway-2:4317
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [load_balancing]
+  telemetry:
+    logs:
+      level: debug
+    metrics:
+      level: detailed

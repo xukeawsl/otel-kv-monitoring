@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 30s              # 改为30s以匹配Simulator的Delta上报周期
+  scrape_timeout: 10s
+  external_labels:
+    shard: "0"
+
+scrape_configs:
+  - job_name: 'otel-gateway'
+    static_configs:
+      - targets: ['otel-gateway-1:8889']
+
+remote_write:
+  - url: "http://thanos-receive-0:19291/api/v1/receive"
+    queue_config:                          # 大序列量时防积压丢点
+      max_samples_per_send: 5000
+      capacity: 20000
+      max_shards: 50

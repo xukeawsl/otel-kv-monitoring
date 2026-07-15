@@ -1,0 +1,21 @@
+# 环境变量配置（包含敏感信息）
+.env
+
+# Claude Code 工具目录
+.claude/
+
+# 构建产物
+kv-simulator/build/
+kv-simulator/.cache/
+
+# Docker volumes data
+*/data/
+
+# IDE 配置
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 日志文件
+*.log

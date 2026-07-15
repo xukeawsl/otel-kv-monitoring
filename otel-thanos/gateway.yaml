@@ -1,0 +1,58 @@
+# 两个 Gateway 共用此配置(不同容器,内部端口相同)
+# 注意：aggregation processor 在此版本不可用（见提案 #4968）
+# 架构说明：
+# 1. SDK 使用固定 instance.id + Delta 模式上报
+# 2. Router 用 streamID 做一致性哈希，相同 token+field 到同一 Gateway
+# 3. Gateway 用 deltatocumulative 将 Delta 转为 Cumulative
+# 4. Prometheus 查询时聚合多实例数据
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133          # 健康检查端点
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+        max_recv_msg_size_mib: 32
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 1500                  # 与 compose 的 mem_limit: 2g 对齐
+    spike_limit_mib: 500
+
+  # ========== 将 Delta 转为 Cumulative（供 Prometheus 使用） ==========
+  deltatocumulative:
+    # 默认配置即可
+
+  # ========== 批处理 ==========
+  batch/otlp:
+    send_batch_size: 8192
+    send_batch_max_size: 10000
+    timeout: 5s
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889           # /metrics 供 Prometheus Agent 拉
+    resource_to_telemetry_conversion:
+      enabled: false                 # 关闭，不转换 resource attributes
+    enable_open_metrics: false       # 关掉 _created 行,省一半体积
+    metric_expiration: 10m
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors:
+        - memory_limiter
+        - deltatocumulative # 1. 转成累积（Prometheus 需要）
+        - batch/otlp       # 2. 批量导出
+      exporters: [prometheus]
+  telemetry:
+    logs:
+      level: debug
+    metrics:
+      level: detailed

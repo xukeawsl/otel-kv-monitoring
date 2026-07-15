@@ -1,0 +1,7 @@
+type: S3
+config:
+  bucket: "thanos"
+  endpoint: "minio:9000"
+  access_key: "minioadmin"
+  secret_key: "minioadmin"
+  insecure: true          # MinIO 走 http;生产请用 TLS 并换强密钥

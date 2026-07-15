@@ -1,0 +1,13 @@
+# Grafana 数据源自动配置:指向 Thanos Query(Prometheus 兼容 API)
+apiVersion: 1
+
+datasources:
+  - name: Thanos
+    type: prometheus                 # Thanos Query 兼容 Prometheus 查询协议
+    access: proxy
+    url: http://thanos-query:9090
+    uid: thanos
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s              # 与 scrape_interval 对齐

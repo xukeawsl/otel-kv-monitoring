@@ -1,0 +1,5 @@
+[
+  {
+    "endpoints": ["thanos-receive-0:10901", "thanos-receive-1:10901"]
+  }
+]
